@@ -26,13 +26,20 @@ it('rebuilds main styles and lazy scripts without packaging', async () => {
     const wait = (fn: () => boolean) => vi.waitFor(() => expect(fn()).toBe(true), { timeout: 5000 })
     await wait(() => f.assets().includes('shopivite-scripts.main.js.map'))
     await wait(() => existsSync(f.source('snippets/shopivite-styles.liquid')))
+    f.put('assets/shopivite.external.png')
     f.put('styles/pages/product.css', '.product {color:red}')
     f.put('styles/main.css', '.updated {color:blue}')
     await wait(() => f.read('assets/shopivite-styles.main.css').includes('.updated'))
     expect(f.assets()).not.toContain('shopivite-styles.product.css')
     const old = f.assets().find(n => n.startsWith('shopivite-scripts.home.') && n.endsWith('.js'))!
     writeFileSync(f.source('scripts/home.js'), 'export default 2')
-    await wait(() => !f.assets().includes(old))
+    await wait(() => !f.assets().includes(old) && !f.assets().includes(old + '.map'))
+    expect(f.assets()).toContain('shopivite.external.png')
     expect(existsSync(f.path('dist'))).toBe(false)
   } finally { await watcher.close() }
+
+  const restarted = await build({ ...f.config(), build: { watch: {} } }) as Rolldown.RolldownWatcher
+  try {
+    await vi.waitFor(() => expect(f.assets()).not.toContain('shopivite.external.png'), { timeout: 5000 })
+  } finally { await restarted.close() }
 })

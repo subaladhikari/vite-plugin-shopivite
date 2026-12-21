@@ -1,9 +1,35 @@
 {
   "name": "shopivite",
   "version": "0.1.0",
-  "description": "Build Shopify themes with Vite and serve them with Shopify CLI",
-  "type": "module",
+  "description": "Vite plugin for Shopify themes with direct asset builds, Liquid snippet generation, and production theme packaging.",
   "license": "MIT",
+  "author": "Subal Adhikari (https://github.com/subaladhikari)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/subaladhikari/shopivite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/subaladhikari/shopivite/issues"
+  },
+  "homepage": "https://github.com/subaladhikari/shopivite#readme",
+  "keywords": [
+    "vite",
+    "vite-plugin",
+    "shopify",
+    "shopify-theme",
+    "shopify-cli",
+    "liquid",
+    "theme-development"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "files": [
     "dist",
     "CHANGELOG.md"
@@ -11,21 +37,27 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
-  "types": "./dist/index.d.ts",
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "example:dev": "npm run build && vite build example --watch --mode development",
     "example:build": "npm run build && vite build example",
-    "build": "tsup src/index.ts --format esm --target node22 --dts --clean",
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prepack": "npm run build",
-    "test:pack": "node test/package.mjs"
+    "test:pack": "node test/package.mjs",
+    "dev": "tsup --watch"
+  },
+  "tsup": {
+    "entry": [
+      "src/index.ts"
+    ],
+    "format": [
+      "esm"
+    ],
+    "target": "node22",
+    "dts": true,
+    "clean": true
   },
   "peerDependencies": {
     "vite": "^8.0.0"

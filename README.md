@@ -114,7 +114,7 @@ Add scripts to the theme project’s `package.json`.
 
 Run `npm run dev`. Once the first build succeeds, run `npm run shopify` in another terminal against a dedicated development theme. Shopify CLI handles synchronization and preview refreshes. The watcher works offline on its own. Shopivite uses build hooks only, so running the Vite dev server does not compile the theme.
 
-Watch builds default to sourcemaps and unminified output. After each successful write Shopivite removes stale local assets within the reserved namespace. It never deletes remote files.
+Watch builds default to sourcemaps and unminified output. One-off builds and the first successful write of each watcher scan the reserved namespace for stale files. Later rebuilds compare generated filenames in memory, including source maps. Restart the watcher to pick up externally added prefixed files. Locked stale files trigger a warning and retry on the next rebuild. A one-off build fails if it cannot remove a stale file. It never deletes remote files.
 
 ## Production
 

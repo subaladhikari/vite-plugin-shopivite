@@ -8,6 +8,9 @@ export function assets(ctx: Context): Plugin {
   const allowed = new Set(ctx.options.pluginAssets)
   const generated = new RegExp('^' + prefix + '(?:-styles|-scripts)?\\.[^/\\\\:]+$')
   const key = (name: string) => process.platform === 'win32' ? name.toLowerCase() : name
+  let watching = false
+  let previous: Map<string, string> | undefined
+
   function checkDirectories() {
     for (const dir of [ctx.theme, ctx.assets]) {
       const entry = lstatSync(dir, { throwIfNoEntry: false })
@@ -18,6 +21,10 @@ export function assets(ctx: Context): Plugin {
     name: 'shopivite:assets',
     apply: 'build',
     enforce: 'post',
+    configResolved({ build }) {
+      watching = !!build.watch
+      previous = undefined
+    },
     buildStart: checkDirectories,
     generateBundle: {
       order: 'post',
@@ -39,11 +46,27 @@ export function assets(ctx: Context): Plugin {
       handler(_, bundle) {
         if (!ctx.write) return
         checkDirectories()
-        const active = new Set(Object.keys(bundle).map(key))
-        for (const entry of readdirSync(ctx.assets, { withFileTypes: true })) {
-          if (entry.isFile() && generated.test(entry.name) && !active.has(key(entry.name)))
-            unlinkSync(resolve(ctx.assets, entry.name))
+        // Scan once per watcher, then compare only Shopivite's own outputs.
+        const active = new Map<string, string>()
+        for (const name of Object.keys(bundle)) {
+          if (generated.test(name)) active.set(key(name), name)
         }
+        const candidates = previous?.values() ?? readdirSync(ctx.assets).filter(name => generated.test(name))
+        for (const name of candidates) {
+          if (active.has(key(name))) continue
+          const path = resolve(ctx.assets, name)
+          try {
+            if (lstatSync(path, { throwIfNoEntry: false })?.isFile()) unlinkSync(path)
+          } catch (error) {
+            const code = (error as NodeJS.ErrnoException).code
+            if (code === 'ENOENT') continue
+            // Never package a stale asset when a one-off build cannot clean it.
+            if (!watching || !['EBUSY', 'EPERM', 'EACCES'].includes(code ?? '')) throw error
+            this.warn('Could not remove ' + name + ' (' + code + '). Retrying on the next rebuild.')
+            active.set(key(name), name)
+          }
+        }
+        if (watching) previous = active
       },
     },
   }
