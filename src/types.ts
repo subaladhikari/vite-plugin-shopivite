@@ -1,12 +1,20 @@
 export interface ShopiviteOptions {
-  /** Theme directory relative to the Vite root. Defaults to ./src/. */
+  /** Theme directory relative to Vite's root. Defaults to ./src/. */
   themeRoot?: string
+  /** Production package path relative to Vite's root. Set false to build assets only. */
+  dist?: string | false
+  /** Flat filenames other plugins may write and overwrite. Not managed by cleanup. */
+  pluginAssets?: readonly string[]
 }
 
-export interface Context {
+export interface ThemePaths {
   theme: string
   assets: string
   destination: string
-  packageTheme: boolean
+}
+
+export interface Context extends ThemePaths {
+  options: ReturnType<typeof import('./options').resolveOptions>
   write: boolean
+  packageTheme: boolean
 }

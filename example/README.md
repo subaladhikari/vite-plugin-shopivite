@@ -7,4 +7,4 @@ Run these commands from the Shopivite repository root. Each example command buil
 - Once the first build finishes, optionally start Shopify CLI in a second terminal with `shopify theme dev --path example/src --store <store> --nodelete`. Use a dedicated development theme because this syncs files to Shopify.
 - Stop the watcher before running `npm run example:build` to package the theme in `example/dist/`.
 
-The main layout loads the global stylesheet and module. On the homepage, Liquid adds the homepage stylesheet and JavaScript loads a separate chunk. Inspect the HTML element for `data-shopivite-home="ready"` to verify the chunk ran.
+The main layout loads the global stylesheet and module. On the homepage, the homepage rules imported by main.css apply and JavaScript loads a separate chunk. Inspect the HTML element for `data-shopivite-home="ready"` to verify the chunk ran.

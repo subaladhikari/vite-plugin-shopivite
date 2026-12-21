@@ -30,7 +30,6 @@ it('rejects unsafe output overrides without changing assets', async () => {
   for (const build of [
     { emptyOutDir: true },
     { rolldownOptions: { output: [{}, {}] } },
-    { rolldownOptions: { input: 'other.js' } },
     { rolldownOptions: { output: { entryFileNames: 'manual.js' } } },
   ]) await expect(f.run({ build })).rejects.toThrow(/conflicting/)
   expect(f.read('assets/manual.js')).toBe('keep')

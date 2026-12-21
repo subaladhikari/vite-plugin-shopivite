@@ -14,16 +14,18 @@ In `vite.config.mjs` add the plugin.
 
 ```js
 import { defineConfig } from 'vite'
-import shopify from 'shopivite'
+import shopivite from 'shopivite'
 
 export default defineConfig({
-  plugins: [shopify()],
+  plugins: [shopivite()],
 })
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `themeRoot` | `'./src/'` | Theme folder relative to Vite’s root, or an absolute path |
+| `dist` | `'dist'` | Production package path relative to Vite's root. Use `false` for assets only. |
+| `pluginAssets` | `[]` | Exact flat filenames another plugin may write or overwrite, e.g. `['icons.svg']` |
 
 **The prefix is fixed to `shopivite`.** Shopivite can overwrite or remove flat files matching `shopivite.*`, `shopivite-styles.*` or `shopivite-scripts.*`. Keep hand-authored assets outside these names. Previous `vb` and `vite` outputs are left untouched. Use one build or watcher per theme at a time.
 
@@ -39,24 +41,43 @@ src/
     home.js
   styles/
     main.css
-    pages/
-      home.css
   .shopifyignore
 vite.config.mjs
 ```
 
-Supply exactly one of `scripts/main.js` and `scripts/main.ts`, plus `styles/main.css`. Use `@scripts` and `@styles` for local imports. Page CSS is optional. Each top-level `styles/pages/*.css` gets a stable output except underscore-prefixed partials. Names must be unique ignoring case, and `main` is reserved.
+Supply exactly one of `scripts/main.js` and `styles/main.css`. Use `@scripts` and `@styles` for local imports. Shopivite registers only `styles/main.css` as a stylesheet entry. Use `@import` there to include other styles. Shopivite does not scan `styles/pages/` or assign page filenames.
+
+### Additional entries
+
+Register extra files explicitly in Vite. Paths resolve from Vite's root, including when the theme lives in a subdirectory.
+
+```js
+export default defineConfig({
+  plugins: [shopivite({ dist: false })],
+  build: {
+    rolldownOptions: {
+      input: {
+        product: './src/styles/pages/product.css',
+        gallery: './src/scripts/gallery.js',
+      },
+    },
+  },
+})
+```
+
+This adds `shopivite-styles.product.css` and `shopivite-scripts.gallery.js` alongside both main entries. Load these in Liquid where needed. A single path or an array uses each file's basename without its extension. Names must be flat and unique ignoring case. The names `main` and `global` are reserved.
+
+Only allowlist filenames dedicated to other plugins. Shopivite checks these targets before writing but leaves their cleanup to the emitting plugin. An allowlisted file can replace an existing regular file with that name.
 
 ### Loading assets
 
-Add these tags to your layout or an existing snippet. Adjust the page conditions to match your theme.
+On builds that write assets, Shopivite creates missing `shopivite-styles.liquid` and `shopivite-scripts.liquid` files in the theme's `snippets/` directory. Existing files are never overwritten. Delete a snippet to regenerate it on the next build. Each snippet loads its main entry only.
+
+Render these in your layout's head if the main assets are not already loaded.
 
 ```liquid
-{{ 'shopivite-styles.main.css' | asset_url | stylesheet_tag }}
-{% if request.page_type == 'index' %}
-  {{ 'shopivite-styles.home.css' | asset_url | stylesheet_tag }}
-{% endif %}
-<script type="module" src="{{ 'shopivite-scripts.main.js' | asset_url }}"></script>
+{% render 'shopivite-styles' %}
+{% render 'shopivite-scripts' %}
 ```
 
 Keep global CSS imports in `styles/main.css` so Liquid can load the complete stylesheet. For page behavior, use dynamic imports in `scripts/main.js`. The following example assumes the layout sets `data-page-type` on the body.
@@ -109,12 +130,11 @@ For `vite build theme` with sources in `theme/src`, this configuration places th
 
 ```js
 import { defineConfig } from 'vite'
-import shopify from 'shopivite'
+import shopivite from 'shopivite'
 
 export default defineConfig({
-  plugins: [shopify({ themeRoot: './src/' })],
+  plugins: [shopivite({ themeRoot: './src/', dist: '../dist' })],
   build: {
-    outDir: '../dist',
     rolldownOptions: {
       external: id => id.startsWith('@theme/') || id === '@shopify/events',
     },
@@ -124,7 +144,7 @@ export default defineConfig({
 
 When migrating the original Shopivite theme, rename `scripts/index.js` to `scripts/main.js` and update `vb-scripts.index.js` to `shopivite-scripts.main.js` in Liquid. Change stylesheet references from `vb-styles.*` to `shopivite-styles.*`. Replace the local asset and style plugins and remove the separate distribution script from the build command. Keep your Tailwind, PostCSS, Shopify CLI and deployment configuration.
 
-Shopivite interprets `build.outDir` as the package destination. It owns the actual compiler output path, relative base, entry points, flat filenames, cleanup and CSS splitting. Public directory copying is disabled. Avoid manifests, multiple outputs and plugins that emit unrelated filenames into the bundle.
+For compatibility, `build.outDir` still sets the package destination when `dist` is omitted. An explicit `dist` takes precedence. It owns the actual compiler output path, relative base, default entry points, flat filenames, cleanup and CSS splitting. Public directory copying is disabled. Avoid manifests, multiple outputs and plugins that emit unrelated filenames into the bundle.
 
 ## Package development
 

@@ -1,10 +1,11 @@
-import { prefix } from './constants'
+import { prefix } from '../constants'
 import { lstatSync, readdirSync, unlinkSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
-import type { Context } from './types'
+import type { Context } from '../types'
 
 export function assets(ctx: Context): Plugin {
+  const allowed = new Set(ctx.options.pluginAssets)
   const generated = new RegExp('^' + prefix + '(?:-styles|-scripts)?\\.[^/\\\\:]+$')
   const key = (name: string) => process.platform === 'win32' ? name.toLowerCase() : name
   function checkDirectories() {
@@ -24,7 +25,7 @@ export function assets(ctx: Context): Plugin {
         checkDirectories()
         const names = new Set<string>()
         for (const name of Object.keys(bundle)) {
-          if (!generated.test(name)) this.error('Unexpected asset name: ' + name)
+          if (!generated.test(name) && !allowed.has(name)) this.error('Unexpected asset name: ' + name)
           if (names.has(name.toLowerCase())) this.error('Duplicate asset: ' + name)
           names.add(name.toLowerCase())
           const target = lstatSync(resolve(ctx.assets, name), { throwIfNoEntry: false })

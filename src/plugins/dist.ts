@@ -1,8 +1,8 @@
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs'
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import type { Plugin } from 'vite'
-import { folders, required } from './constants'
-import type { Context } from './types'
+import { folders, required } from '../constants'
+import type { Context } from '../types'
 
 const stat = (path: string) => lstatSync(path, { throwIfNoEntry: false })
 
