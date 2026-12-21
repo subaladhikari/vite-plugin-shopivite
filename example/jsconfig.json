@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@theme/*": ["./src/assets/*"],
+      "@scripts/*": ["./src/scripts/*"],
+      "@styles/*": ["./src/styles/*"]
+    }
+  },
+  "include": ["src/**/*"]
+}

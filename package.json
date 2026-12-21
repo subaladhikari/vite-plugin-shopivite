@@ -1,0 +1,40 @@
+{
+  "name": "shopivite",
+  "version": "0.1.0",
+  "description": "Build Shopify themes with Vite and serve them with Shopify CLI",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "example:dev": "npm run build && vite build example --watch --mode development",
+    "example:build": "npm run build && vite build example",
+    "build": "tsup src/index.ts --format esm --target node22 --dts --clean",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "npm run build",
+    "test:pack": "node test/package.mjs"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.0"
+  }
+}

@@ -1,0 +1,29 @@
+# Copy to shopify.theme.toml in this directory. Keep real credentials in that ignored file.
+# Replace each store and theme ID. Leave optional credentials commented out.
+# For Shopivite npm commands, use SHOPIFY_CLI_THEME_TOKEN for Theme Access.
+# The current dev launcher treats password as the storefront password.
+# npm run dev uses local. Watchers require an unpublished or development theme.
+
+[environments.local]
+store = "example-dev.myshopify.com"
+store-password = "storefront-password"
+theme = "111111111111"
+# password = "local-storefront-password"
+
+[environments.development]
+store = "example-dev.myshopify.com"
+store-password = "storefront-password"
+theme = "222222222222"
+# password = "development-storefront-password"
+
+[environments.production]
+store = "example.myshopify.com"
+store-password = "storefront-password"
+theme = "333333333333"
+# password = "production-storefront-password"
+
+# Native Shopify CLI only: when using its environment selector directly,
+# replace the storefront password line above with the following fields.
+# Do not enable this pair for Shopivite npm commands. See docs/deployment.md.
+# password = "shptka_REPLACE_WITH_PRODUCTION_THEME_ACCESS_PASSWORD"
+# store-password = "production-storefront-password"

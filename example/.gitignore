@@ -1,0 +1,5 @@
+/shopify.theme.toml
+.shopify/
+/src/assets/shopivite.*
+/src/assets/shopivite-scripts.*
+/src/assets/shopivite-styles.*
