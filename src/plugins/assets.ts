@@ -1,4 +1,4 @@
-import { lstatSync, readdirSync, unlinkSync } from 'node:fs'
+import { lstatSync, readFileSync, readdirSync, unlinkSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import type { Plugin } from 'vite'
@@ -15,6 +15,7 @@ export function assets(ctx: Context): Plugin {
   // Allowed third-party filenames may be written, but cleanup must never claim them.
   const generated = new RegExp('^' + prefix + '(?:-styles|-scripts)?\\.[^/\\\\:]+$')
   const key = (name: string) => (process.platform === 'win32' ? name.toLowerCase() : name)
+  const retained = new Map<string, string>()
   let watching = false
   let previous: Map<string, string> | undefined
 
@@ -44,6 +45,7 @@ export function assets(ctx: Context): Plugin {
 
       handler(_, bundle) {
         checkDirectories()
+        retained.clear()
         const names = new Set<string>()
         for (const name of Object.keys(bundle)) {
           if (!generated.test(name) && !allowed.has(name)) {
@@ -55,9 +57,29 @@ export function assets(ctx: Context): Plugin {
           names.add(name.toLowerCase())
 
           // Reject links before Vite can overwrite a file shared with another path.
-          const target = lstatSync(resolve(ctx.assets, name), { throwIfNoEntry: false })
+          const path = resolve(ctx.assets, name)
+          const target = lstatSync(path, { throwIfNoEntry: false })
           if (target && (!target.isFile() || target.nlink > 1)) {
             this.error('Unsafe asset target: ' + name)
+          }
+
+          // Shopify CLI reacts to writes, even when the compiled bytes are identical.
+          // Compare against disk so a deleted or externally edited file is restored.
+          if (!watching || !ctx.write || !target || !generated.test(name)) continue
+          const output = bundle[name]
+          const content = output.type === 'chunk' ? output.code : output.source
+          if (target.size !== Buffer.byteLength(content)) continue
+          try {
+            if (
+              readFileSync(path).equals(
+                typeof content === 'string' ? Buffer.from(content) : content,
+              )
+            ) {
+              retained.set(key(name), name)
+              delete bundle[name]
+            }
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
           }
         }
       },
@@ -73,7 +95,8 @@ export function assets(ctx: Context): Plugin {
         }
         checkDirectories()
         // Scan once per watcher, then compare only Shopivite's own outputs.
-        const active = new Map<string, string>()
+        // Skipped outputs still belong to this build and must survive stale-file cleanup.
+        const active = new Map(retained)
         for (const name of Object.keys(bundle)) {
           if (generated.test(name)) {
             active.set(key(name), name)

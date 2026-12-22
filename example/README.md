@@ -1,5 +1,7 @@
 # Horizon example
 
+[Vite setup](docs/vite-setup.md) · [Source folders](docs/src-setup.md) · [Shopify CLI](docs/shopify-cli.md) · [Theme environments](docs/shopify.theme.toml.md) · [Ignore rules](docs/shopifyignore.md) · [Plugin overview](../docs/overview.md)
+
 Run these commands from the Shopivite repository root. Each example command builds the local plugin first. The example imports it through the same package entry point consumers use.
 
 - Run `npm ci` once to install the repository dependencies.
@@ -8,4 +10,4 @@ Run these commands from the Shopivite repository root. Each example command buil
 - Once the first build finishes, run `shopify theme dev --path example/src --environment default --nodelete` in another terminal. For staging, set an unpublished theme ID and use `--environment staging`.
 - Stop the watcher before running `npm run example:build` to package the theme in `example/dist/`.
 
-The main layout loads the global stylesheet and module. On the homepage, JavaScript loads a separate chunk. Inspect the HTML element for `data-shopivite-home="ready"` to verify the chunk ran.
+The main layout loads the global stylesheet and module. Verify the two generated main assets in the browser’s Network panel.

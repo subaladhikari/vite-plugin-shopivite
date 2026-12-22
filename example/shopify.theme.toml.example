@@ -1,5 +1,6 @@
 [environments.default]
 store = "your-store.myshopify.com"
+live-reload = "hot-reload"
 ignore = [
   "config/settings_data.json",
   "templates/*.json",
@@ -10,6 +11,7 @@ ignore = [
 
 [environments.staging]
 store = "your-store.myshopify.com"
+live-reload = "hot-reload"
 # Replace with an unpublished theme ID before using this environment.
 theme = "123456789"
 ignore = [

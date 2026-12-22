@@ -1,5 +1,7 @@
 # Shopivite
 
+[Plugin overview](docs/overview.md) · [Example setup](example/docs/vite-setup.md) · [Shopify CLI reference](example/docs/shopify.theme.toml.md)
+
 Build a Shopify theme with Vite 8. Vite writes files into your theme’s `assets/` folder. Shopify CLI serves the preview. Liquid uses the same asset names in development and production.
 
 ## Getting started
@@ -135,6 +137,7 @@ Create `shopify.theme.toml` beside the Vite config, above the theme folder. Copy
 ```toml
 [environments.default]
 store = "your-store.myshopify.com"
+live-reload = "hot-reload"
 ignore = [
   "config/settings_data.json",
   "templates/*.json",
@@ -145,6 +148,7 @@ ignore = [
 
 [environments.staging]
 store = "your-store.myshopify.com"
+live-reload = "hot-reload"
 password = "shptka_xxxxxxxxx"
 theme = "123456789"
 ignore = [
@@ -176,6 +180,20 @@ Run `npm run dev` for the default environment or `npm run dev -- -e staging` (eq
 This command uploads local files. Use a development store and check your Shopify CLI environment defaults before starting. Shopivite rejects live overrides and relies on Shopify CLI to check whether a numeric theme ID is live. The deletion flag does not prevent overwriting matching files. Without a configured environment, the example’s TOML exclusions do not apply. Keep any mandatory exclusions in `src/.shopifyignore`. The integration does not back up or deploy themes.
 
 Leave `cli` disabled for offline builds or run `shopify theme dev --path src` in a separate terminal after the first successful build. One-off builds, production mode and in-memory builds never launch the CLI.
+
+### Browser reload
+
+Open the local preview URL printed by Shopify CLI (usually `http://127.0.0.1:9292`). Shopify CLI serves the theme and controls browser updates. Shopivite runs no separate HTTP or WebSocket server.
+
+Set `live-reload` under each environment in `shopify.theme.toml` and restart the preview after changing it.
+
+| Value | Behavior |
+| --- | --- |
+| `"hot-reload"` | Shopify's default. Update CSS and supported sections in place. |
+| `"full-page"` | Refresh the page for changes. Try this when working on JavaScript. |
+| `"off"` | Refresh manually after the CLI reports synchronization. |
+
+Watch builds skip byte-identical Shopivite outputs so a stylesheet edit does not rewrite unchanged scripts. JavaScript chunks keep their content hashes. JavaScript module state is not preserved across page refreshes. See [Shopify CLI reload modes](https://shopify.dev/docs/api/shopify-cli/theme/theme-dev#flags).
 
 Watch builds default to sourcemaps and unminified output. One-off builds and the first successful write of each watcher scan the reserved namespace for stale files. Later rebuilds compare generated filenames in memory, including source maps. Restart the watcher to pick up externally added prefixed files. Locked stale files trigger a warning and retry on the next rebuild. A one-off build fails if it cannot remove a stale file. It never deletes remote files.
 

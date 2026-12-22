@@ -6,6 +6,7 @@ import { project } from './project'
 
 const example = `[environments.default]
 store = "your-store.myshopify.com"
+live-reload = "hot-reload"
 ignore = ["config/settings_data.json", "templates/*.json", "templates/**/*.json", "sections/*.json", "locales/*.json"]
 `
 

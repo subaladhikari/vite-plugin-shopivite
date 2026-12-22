@@ -1,3 +1,1 @@
-if (document.body.dataset.pageType === 'index') {
-  import('@scripts/pages/home.js')
-}
+console.log('Init Main.js');
