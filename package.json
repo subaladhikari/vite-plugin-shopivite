@@ -1,6 +1,6 @@
 {
   "name": "shopivite",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Vite plugin for Shopify themes with direct asset builds, Liquid snippet generation, and production theme packaging.",
   "license": "MIT",
   "author": "Subal Adhikari (https://github.com/subaladhikari)",

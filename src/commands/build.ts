@@ -2,12 +2,13 @@ import { build } from 'vite'
 
 /** Run the theme's normal production pipeline without starting a watcher. */
 export async function buildCommand() {
+  process.env.NODE_ENV = 'production'
   await build({
     mode: 'production',
     plugins: [
       {
         name: 'shopivite:build-command',
-        enforce: 'post',
+        enforce: 'pre',
 
         // Vite can retain a project-level watch object when merging a null override.
         config(config) {

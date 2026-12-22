@@ -2,9 +2,9 @@
 /node_modules/
 /dist/
 .cache/
-*/src/assets/shopivite.*
-*/src/assets/shopivite-scripts.*
-*/src/assets/shopivite-styles.*
+/src/assets/shopivite.*
+/src/assets/shopivite-scripts.*
+/src/assets/shopivite-styles.*
 
 # Shopify CLI state and local credentials
 .shopify/

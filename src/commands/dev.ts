@@ -3,8 +3,11 @@ import { build, type Rolldown } from 'vite'
 /** Watch the theme until the developer stops the preview. */
 export async function devCommand(environment?: string) {
   // Keep Shopify targets independent of Vite's development mode.
+  process.env.NODE_ENV = 'development'
   if (environment) process.env.SHOPIVITE_ENVIRONMENT = environment
 
+  // The command owns the watcher. Programmatic Vite callers keep control of theirs.
+  let closing = false
   const watcher = (await build({
     mode: 'development',
     build: { watch: {} },
@@ -12,8 +15,14 @@ export async function devCommand(environment?: string) {
       {
         name: 'shopivite:dev-command',
         configResolved(config) {
-          if (!config.plugins.some((plugin) => plugin.name === 'shopivite:cli')) {
+          const preview = config.plugins.find((plugin) => plugin.name === 'shopivite:cli')
+          if (!preview?.api || !config.build.write || !config.build.watch) {
             throw new Error('Enable shopivite({ cli: true }) in your Vite configuration.')
+          }
+          preview.api.onExit = (code: number) => {
+            if (closing) return
+            process.exitCode = code
+            void stop()
           }
         },
       },
@@ -26,6 +35,8 @@ export async function devCommand(environment?: string) {
   })
 
   async function stop() {
+    if (closing) return
+    closing = true
     process.off('SIGINT', stop)
     process.off('SIGTERM', stop)
     await watcher.close()

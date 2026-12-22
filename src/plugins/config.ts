@@ -6,6 +6,7 @@ import type { Context } from '../types'
 import { entries } from '../utils/entries'
 import { filenames } from '../utils/filenames'
 import { themePaths } from '../utils/paths'
+import { checkStyles } from '../utils/styles'
 import { validate } from '../utils/validation'
 import { checkDestination } from './dist'
 
@@ -15,8 +16,11 @@ import { checkDestination } from './dist'
 export function config(ctx: Context): Plugin {
   const { themeRoot, dist } = ctx.options
 
+  let styleEntries = new Set<string>()
+
   return {
     name: 'shopivite:config',
+    api: { options: ctx.options },
     apply: 'build',
     enforce: 'post',
 
@@ -35,9 +39,12 @@ export function config(ctx: Context): Plugin {
       const resolved = entries(root, ctx.theme, options.input)
       // Replace the original input before Vite merges arrays and named entries.
       if (options.input != null) {
-        options.input = resolved.input
+        // Replace nested containers on the Vite config rather than writing into shared inputs.
+        const key = build.rolldownOptions ? 'rolldownOptions' : 'rollupOptions'
+        user.build = { ...build, [key]: { ...options, input: resolved.input } }
       }
 
+      styleEntries = new Set(['global.css', ...resolved.styles])
       const dev = env.mode === 'development' || !!build.watch
 
       // Respect project aliases in both supported forms, including array entries with custom resolvers.
@@ -83,9 +90,21 @@ export function config(ctx: Context): Plugin {
 
       ctx.write = build.write
       ctx.packageTheme = dist !== false && ctx.write && !build.watch && mode === 'production'
+      if (ctx.packageTheme && build.sourcemap === 'inline') {
+        throw new Error(
+          'shopivite: inline source maps cannot be excluded from dist. Use sourcemap: true or false.',
+        )
+      }
       if (ctx.packageTheme) {
         checkDestination(ctx)
       }
+    },
+
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        checkStyles.call(this, bundle, styleEntries)
+      },
     },
   }
 }

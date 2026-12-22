@@ -9,7 +9,7 @@ import type { Context } from '../types'
 
 // Resolve the consuming project's CLI, including hoisted workspace installations.
 // Running its Node entry directly avoids shell quoting and Windows command shims.
-function cliEntry(root: string): string {
+export function cliEntry(root: string): string {
   const require = createRequire(resolve(root, 'package.json'))
   try {
     const manifest = require.resolve('@shopify/cli/package.json')
@@ -27,6 +27,8 @@ export function cli(ctx: Context, store?: string): Plugin {
   let config: ResolvedConfig
   let child: ChildProcess | undefined
   let started = false
+  let args: string[] | undefined
+  const api: { onExit?: (code: number) => void } = {}
 
   function stop() {
     child?.kill()
@@ -34,12 +36,20 @@ export function cli(ctx: Context, store?: string): Plugin {
 
   return {
     name: 'shopivite:cli',
+    api,
     apply: 'build',
     enforce: 'post',
 
     configResolved(resolved) {
       config = resolved
       started = false
+      args = undefined
+      if (!config.build.write || !config.build.watch || config.mode !== 'development') return
+
+      // Validate the target before writing anything. Launch only once the theme is ready.
+      const root = config.configFile ? dirname(config.configFile) : config.root
+      const flags = previewArgs(root, ctx.theme, store, process.env.SHOPIVITE_ENVIRONMENT)
+      args = [cliEntry(config.root), 'theme', 'dev', '--path', ctx.theme, '--nodelete', ...flags]
     },
 
     writeBundle: {
@@ -47,21 +57,15 @@ export function cli(ctx: Context, store?: string): Plugin {
       sequential: true,
 
       async handler() {
-        if (started || !ctx.write || !config.build.watch || config.mode !== 'development') {
-          return
-        }
-
-        const entry = cliEntry(config.root)
-        const args = [entry, 'theme', 'dev', '--path', ctx.theme, '--nodelete']
-        const root = config.configFile ? dirname(config.configFile) : config.root
-        const flags = previewArgs(root, ctx.theme, store, process.env.SHOPIVITE_ENVIRONMENT)
-        args.push(...flags)
+        if (started || !args || !ctx.write) return
 
         // Keep authentication available without inheriting a deployment target or live override.
         const env = Object.fromEntries(
           Object.entries(process.env).filter(
             ([key]) =>
-              !/^SHOPIFY_FLAG_(THEME(_ID)?|ALLOW_LIVE|LIVE|STORE|ENVIRONMENT|PATH|NODELETE)$/i.test(key),
+              !/^SHOPIFY_FLAG_(THEME(_ID)?|ALLOW_LIVE|LIVE|STORE|ENVIRONMENT|PATH|NODELETE)$/i.test(
+                key,
+              ),
           ),
         )
 
@@ -74,6 +78,7 @@ export function cli(ctx: Context, store?: string): Plugin {
           process.off('exit', stop)
           child = undefined
           if (!preview.killed) {
+            api.onExit?.(code || 1)
             config.logger.warn(
               `[shopivite] Shopify CLI stopped (${signal ?? code}). Restart the watcher to resume preview sync.`,
             )

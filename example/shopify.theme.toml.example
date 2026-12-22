@@ -1,7 +1,21 @@
 [environments.default]
 store = "your-store.myshopify.com"
+ignore = [
+  "config/settings_data.json",
+  "templates/*.json",
+  "templates/**/*.json",
+  "sections/*.json",
+  "locales/*.json",
+]
 
 [environments.staging]
 store = "your-store.myshopify.com"
 # Replace with an unpublished theme ID before using this environment.
 theme = "123456789"
+ignore = [
+  "config/settings_data.json",
+  "templates/*.json",
+  "templates/**/*.json",
+  "sections/*.json",
+  "locales/*.json",
+]

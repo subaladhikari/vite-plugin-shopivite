@@ -4,6 +4,8 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
+  writeFileSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -13,7 +15,7 @@ import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path
 import type { Plugin } from 'vite'
 
 import { folders, required } from '../constants'
-import type { Context } from '../types'
+import type { Context, ThemePaths } from '../types'
 
 const stat = (path: string) => lstatSync(path, { throwIfNoEntry: false })
 
@@ -41,14 +43,47 @@ function checkTheme(dir: string) {
   }
 }
 
+// Bind the record to the directory itself. Moving another theme into an old
+// output path must not give Shopivite permission to replace it.
+function ownership(theme: string, directory: string) {
+  const { dev, ino, birthtimeNs } = lstatSync(directory, { bigint: true })
+  return JSON.stringify({
+    version: 1,
+    source: physical(theme),
+    identity: [dev, ino, birthtimeNs].map(String),
+  })
+}
+
+function recordPath(destination: string) {
+  return resolve(dirname(destination), '.' + basename(destination) + '.shopivite.json')
+}
+
 /**
- * Reject overlapping paths and existing directories that do not resemble a previous theme package.
+ * Reject overlapping paths and populated directories without a matching build record.
  */
-export function checkDestination({ theme, destination }: Context) {
+export function checkDestination({ theme, destination }: ThemePaths) {
   const src = physical(theme)
   const dest = physical(destination)
   if (contains(src, dest) || contains(dest, src)) {
     throw new Error('shopivite: dist and themeRoot overlap')
+  }
+
+  const record = recordPath(destination)
+  const marker = stat(record)
+  if (marker && (!marker.isFile() || marker.nlink !== 1)) {
+    throw new Error('Unsafe distribution record: ' + record)
+  }
+  const saved = marker ? readFileSync(record, 'utf8') : undefined
+  if (saved !== undefined) {
+    let owner
+    try {
+      owner = JSON.parse(saved)
+    } catch {
+      throw new Error('Invalid distribution record: ' + record)
+    }
+    if (owner?.version !== 1 || owner.source !== src) {
+      throw new Error('Distribution record belongs to another project: ' + record)
+    }
   }
 
   const existing = stat(destination)
@@ -64,6 +99,13 @@ export function checkDestination({ theme, destination }: Context) {
   }
   if (entries.some((e) => !e.isDirectory() || !folders.some((name) => name === e.name))) {
     throw new Error('Refusing to replace unrelated distribution: ' + destination)
+  }
+  if (saved !== ownership(theme, destination)) {
+    throw new Error(
+      'Refusing to replace unrelated distribution: ' +
+        destination +
+        '. Move the existing directory aside or choose a new dist path.',
+    )
   }
   checkTheme(destination)
 }
@@ -108,11 +150,19 @@ export function packageTheme(ctx: Context) {
     // Recheck the destination immediately before replacing it because copying can take time.
     checkTheme(next)
     checkDestination(ctx)
+    const record = resolve(work, 'owner.json')
+    writeFileSync(record, ownership(theme, next))
     if (stat(destination)) {
       renameSync(destination, previous)
       restore = true
     }
     renameSync(next, destination)
+    try {
+      renameSync(record, recordPath(destination))
+    } catch (error) {
+      renameSync(destination, next)
+      throw error
+    }
     restore = false
   } finally {
     // If restoration fails, preserve the temporary folder for manual recovery.

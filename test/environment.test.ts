@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { previewArgs } from '../src/utils/environment'
 import { fixture } from './fixtures/theme'
@@ -40,4 +41,14 @@ it('rejects unsafe targets and redacts parser failures', () => {
   f.put('../shopify.theme.toml', 'password = "private-value')
   expect(args).toThrow(/^shopivite: cannot read or parse /)
   expect(args).not.toThrow(/private-value/)
+})
+
+it('leaves the example ignore lists to Shopify CLI for both environments', () => {
+  const f = fixture()
+  const template = new URL('../example/shopify.theme.toml.example', import.meta.url)
+  f.put('../shopify.theme.toml', readFileSync(template, 'utf8'))
+
+  for (const name of ['default', 'staging']) {
+    expect(previewArgs(f.root, f.source(''), undefined, name)).toEqual(['--environment', name])
+  }
 })

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+- Protect existing themes by requiring a matching local ownership record before replacing a populated distribution. Move old 1.0.0 output aside once before upgrading.
+- Set development and production flags consistently in the CLI and prevent watch defaults from affecting production builds.
+- Validate preview configuration before compilation and stop the development command if Shopify CLI exits.
+- Preserve named CSS outputs with identical contents and warn about uncovered static CSS imports.
+- Reject inline source maps in packaged builds and preserve caller-provided inputs across builds.
+- Move merchant-data exclusions into the example's Shopify environment configuration.
+
 ## 1.0.0
 
 First stable release.

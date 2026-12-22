@@ -4,3 +4,6 @@ coverage/
 *.tgz
 .test-*/
 shopify.theme.toml
+
+# Local distribution ownership records
+.*.shopivite.json

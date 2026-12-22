@@ -66,3 +66,12 @@ it('rejects CLI flags and theme overrides in the store option', () => {
     fixture({ cli: { store: 'test', theme: '123' } as { store: string } }).config(),
   ).toThrow(/cli expects/)
 })
+
+it('validates the preview environment before writing theme assets', async () => {
+  const f = fixture({ cli: true })
+  f.put('../shopify.theme.toml', '[environments.default]\nstore="my-store"\nallow-live=true')
+  await expect(build({ ...f.config(), mode: 'development', build: { watch: {} } })).rejects.toThrow(
+    /overrides are disabled/,
+  )
+  expect(f.assets()).toEqual(['manual.js'])
+})

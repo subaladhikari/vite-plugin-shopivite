@@ -7,8 +7,30 @@ Build a Shopify theme with Vite 8. Vite writes files into your theme’s `assets
 Use Node.js 22.12 or newer and an ESM Vite configuration. To try a local checkout, run `npm ci` and `npm pack` in this repository. Install the tarball in your theme project.
 
 ```sh
-npm install -D vite@8 /path/to/shopivite-1.0.0.tgz
+npm install -D vite@8 /path/to/shopivite-1.0.1.tgz
 ```
+
+## CLI
+
+Run these commands from the consuming project's root after installing the package.
+
+| Command | Purpose |
+| --- | --- |
+| `npx shopivite init` | Create missing JavaScript, CSS, snippet, ignore, sample environment and Vite config files |
+| `npx shopivite init --ts --theme-root theme/src` | Start with TypeScript in a custom theme directory |
+| `npx shopivite doctor` | Check local configuration, entries, snippets, packaging and preview prerequisites |
+| `npx shopivite doctor -e staging` | Validate a named environment locally |
+| `npx shopivite dev` | Watch and preview the theme |
+| `npx shopivite build` | Build once for production |
+| `npx shopivite --version` | Print the installed package version |
+
+### Initializing a theme
+
+Run `init` inside a trusted project. Both setup commands load the existing Vite configuration. Initialization respects Shopivite's configured theme root, detects an existing layout at the project root, and otherwise defaults to `src/`. Use `--theme-root` for other layouts. A root-level theme gets `dist: false` in a new config to avoid overlap. Existing files, including empty files and Vite configs, are preserved. The command does not install dependencies, edit layouts or generate a complete Shopify theme.
+
+New configurations enable CLI previews. Install `@shopify/cli` locally for previews, or disable `cli` for offline work. Review the sample TOML and render the snippets as described below. The doctor command checks local files only and exits with code 1 on errors. Warnings alone do not fail the check. It does not test credentials or contact a store.
+
+### Manual configuration
 
 In `vite.config.mjs` add the plugin.
 
@@ -81,13 +103,13 @@ Render these in your layout's head if the main assets are not already loaded.
 {% render 'shopivite-scripts' %}
 ```
 
-Keep global CSS imports in `styles/main.css` so Liquid can load the complete stylesheet.
+Keep global CSS imports in `styles/main.css` so Liquid can load the complete stylesheet. Shopivite warns when a static JavaScript import emits separate CSS that the default snippets do not load. Explicit stylesheet entries retain their own filenames even when their contents match.
 
 Vite emits hashed chunks and imported assets with relative URLs. Shopivite leaves Liquid and Shopify’s asset version parameters alone.
 
 ## Development
 
-Add these patterns to `src/.shopifyignore` and review your project’s merchant-data exclusions before syncing.
+Keep source files and source maps out of every preview with `src/.shopifyignore`.
 
 ```gitignore
 scripts/*
@@ -113,12 +135,28 @@ Create `shopify.theme.toml` beside the Vite config, above the theme folder. Copy
 ```toml
 [environments.default]
 store = "your-store.myshopify.com"
+ignore = [
+  "config/settings_data.json",
+  "templates/*.json",
+  "templates/**/*.json",
+  "sections/*.json",
+  "locales/*.json",
+]
 
 [environments.staging]
 store = "your-store.myshopify.com"
 password = "shptka_xxxxxxxxx"
 theme = "123456789"
+ignore = [
+  "config/settings_data.json",
+  "templates/*.json",
+  "templates/**/*.json",
+  "sections/*.json",
+  "locales/*.json",
+]
 ```
+
+Shopify CLI applies the selected environment’s `ignore` list relative to the theme directory. Repeat the rules for each environment that needs them. The example skips saved settings, JSON templates, section groups and all locale JSON, including schema translations. Adjust these patterns before syncing.
 
 Shopify CLI manages login. Omit the theme ID for a Shopify development theme. Keep credentials out of source control and add `shopify.theme.toml` to the consuming project's .gitignore. Shopivite validates the selected environment and passes its name to Shopify CLI. Do not put another TOML file inside the theme. For a fixed store without TOML, `cli: { store: 'my-store' }` still works.
 
@@ -133,9 +171,9 @@ Add these scripts to the consuming project's `package.json`.
 }
 ```
 
-Run `npm run dev` for the default environment or `npm run dev -- -e staging` (equivalently `--environment staging`). Restart to switch targets. After the first successful development watch build, Shopivite starts one `shopify theme dev --path <themeRoot> --nodelete` process with terminal access for login and preview links. Shopify CLI watches the theme directly. No Vite HTTP server runs. Closing the watcher stops the preview. If the CLI exits separately, restart the watcher to resume sync.
+Run `npm run dev` for the default environment or `npm run dev -- -e staging` (equivalently `--environment staging`). Restart to switch targets. After the first successful development watch build, Shopivite starts one `shopify theme dev --path <themeRoot> --nodelete` process with terminal access for login and preview links. Shopify CLI watches the theme directly. No Vite HTTP server runs. Closing the watcher stops the preview. If the preview exits unexpectedly, `shopivite dev` stops the watcher and returns a nonzero exit code. Programmatic Vite callers retain control of their own watchers.
 
-This command uploads local files. Use a development store and check your Shopify CLI environment defaults before starting. Shopivite rejects live overrides and relies on Shopify CLI to check whether a numeric theme ID is live. The deletion flag does not prevent overwriting matching files. Review `.shopifyignore` for merchant settings, section groups, translations and JSON templates. The integration does not back up or deploy themes.
+This command uploads local files. Use a development store and check your Shopify CLI environment defaults before starting. Shopivite rejects live overrides and relies on Shopify CLI to check whether a numeric theme ID is live. The deletion flag does not prevent overwriting matching files. Without a configured environment, the example’s TOML exclusions do not apply. Keep any mandatory exclusions in `src/.shopifyignore`. The integration does not back up or deploy themes.
 
 Leave `cli` disabled for offline builds or run `shopify theme dev --path src` in a separate terminal after the first successful build. One-off builds, production mode and in-memory builds never launch the CLI.
 
@@ -145,9 +183,11 @@ Watch builds default to sourcemaps and unminified output. One-off builds and the
 
 Stop the watcher and run `npm run build`. The `shopivite build` command runs Vite once in production mode without launching Shopify CLI or uploading files. Native `vite build` remains supported. A non-watch production build compiles into the same assets folder, then stages a fresh copy of the theme and replaces `dist/`. Other modes and in-memory builds skip packaging.
 
-Packaging requires `layout/theme.liquid` and `config/settings_schema.json`. It includes existing `assets`, `blocks`, `config`, `layout`, `locales`, `sections`, `snippets` and `templates` directories. It excludes source maps and rejects symlinks inside packaged folders. Keep the destination dedicated to generated output. A populated destination must already look like a packaged theme.
+Packaging requires `layout/theme.liquid` and `config/settings_schema.json`. It includes existing `assets`, `blocks`, `config`, `layout`, `locales`, `sections`, `snippets` and `templates` directories. It excludes source maps and rejects symlinks inside packaged folders. Keep the destination dedicated to generated output. External source maps are excluded. Inline source maps are rejected when packaging is enabled.
 
-**Review merchant data before deployment.** The full distribution can include local saved settings, JSON templates, translations and section groups. Use your project’s code-only deployment workflow for existing merchant themes.
+**Upgrading from 1.0.0:** Move your existing nonempty distribution aside before the first build or choose a new destination. Shopivite now records the source and directory identity in a sibling file such as `.dist.shopivite.json`. Ignore `.*.shopivite.json` in Git. Keep the record with its local build directory. Shopivite refuses to replace populated folders without a matching record. Moving or copying a project can invalidate the record. If that happens, move the old output and its record aside together before rebuilding.
+
+**Review merchant data before deployment.** Shopify CLI ignore rules do not filter `dist/`. The full distribution can include local saved settings, JSON templates, translations and section groups. Use your project’s code-only deployment workflow for existing merchant themes.
 
 ### Nested roots and Horizon
 
