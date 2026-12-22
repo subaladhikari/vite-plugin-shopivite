@@ -7,7 +7,7 @@ Build a Shopify theme with Vite 8. Vite writes files into your theme’s `assets
 Use Node.js 22.12 or newer and an ESM Vite configuration. To try a local checkout, run `npm ci` and `npm pack` in this repository. Install the tarball in your theme project.
 
 ```sh
-npm install -D vite@8 /path/to/shopivite-0.1.0.tgz
+npm install -D vite@8 /path/to/shopivite-1.0.0.tgz
 ```
 
 In `vite.config.mjs` add the plugin.
@@ -25,6 +25,7 @@ export default defineConfig({
 | --- | --- | --- |
 | `themeRoot` | `'./src/'` | Theme folder relative to Vite’s root, or an absolute path |
 | `dist` | `'dist'` | Production package path relative to Vite's root. Use `false` for assets only. |
+| `cli` | `false` | Start Shopify CLI during development watch builds. Use `true` or `{ store: "my-store" }`. |
 | `pluginAssets` | `[]` | Exact flat filenames another plugin may write or overwrite, e.g. `['icons.svg']` |
 
 **The prefix is fixed to `shopivite`.** Shopivite can overwrite or remove flat files matching `shopivite.*`, `shopivite-styles.*` or `shopivite-scripts.*`. Keep hand-authored assets outside these names. Previous `vb` and `vite` outputs are left untouched. Use one build or watcher per theme at a time.
@@ -80,13 +81,7 @@ Render these in your layout's head if the main assets are not already loaded.
 {% render 'shopivite-scripts' %}
 ```
 
-Keep global CSS imports in `styles/main.css` so Liquid can load the complete stylesheet. For page behavior, use dynamic imports in `scripts/main.js`. The following example assumes the layout sets `data-page-type` on the body.
-
-```js
-if (document.body.dataset.pageType === 'index') {
-  import('@scripts/home.js')
-}
-```
+Keep global CSS imports in `styles/main.css` so Liquid can load the complete stylesheet.
 
 Vite emits hashed chunks and imported assets with relative URLs. Shopivite leaves Liquid and Shopify’s asset version parameters alone.
 
@@ -100,25 +95,55 @@ styles/*
 assets/*.map
 ```
 
-Add scripts to the theme project’s `package.json`.
+### One-command preview
+
+Install `@shopify/cli` in the consuming project with `npm install -D @shopify/cli`. Enable the integration in your Vite config.
+
+```js
+import { defineConfig } from 'vite'
+import shopivite from 'shopivite'
+
+export default defineConfig({
+  plugins: [shopivite({ cli: true })],
+})
+```
+
+Create `shopify.theme.toml` beside the Vite config, above the theme folder. Copy `example/shopify.theme.toml.example` for a starting point. Use your own store handles and unpublished theme IDs.
+
+```toml
+[environments.default]
+store = "your-store.myshopify.com"
+
+[environments.staging]
+store = "your-store.myshopify.com"
+password = "shptka_xxxxxxxxx"
+theme = "123456789"
+```
+
+Shopify CLI manages login. Omit the theme ID for a Shopify development theme. Keep credentials out of source control and add `shopify.theme.toml` to the consuming project's .gitignore. Shopivite validates the selected environment and passes its name to Shopify CLI. Do not put another TOML file inside the theme. For a fixed store without TOML, `cli: { store: 'my-store' }` still works.
+
+Add these scripts to the consuming project's `package.json`.
 
 ```json
 {
   "scripts": {
-    "dev": "vite build --watch --mode development",
-    "shopify": "shopify theme dev --path src",
-    "build": "vite build"
+    "dev": "shopivite dev",
+    "build": "shopivite build"
   }
 }
 ```
 
-Run `npm run dev`. Once the first build succeeds, run `npm run shopify` in another terminal against a dedicated development theme. Shopify CLI handles synchronization and preview refreshes. The watcher works offline on its own. Shopivite uses build hooks only, so running the Vite dev server does not compile the theme.
+Run `npm run dev` for the default environment or `npm run dev -- -e staging` (equivalently `--environment staging`). Restart to switch targets. After the first successful development watch build, Shopivite starts one `shopify theme dev --path <themeRoot> --nodelete` process with terminal access for login and preview links. Shopify CLI watches the theme directly. No Vite HTTP server runs. Closing the watcher stops the preview. If the CLI exits separately, restart the watcher to resume sync.
+
+This command uploads local files. Use a development store and check your Shopify CLI environment defaults before starting. Shopivite rejects live overrides and relies on Shopify CLI to check whether a numeric theme ID is live. The deletion flag does not prevent overwriting matching files. Review `.shopifyignore` for merchant settings, section groups, translations and JSON templates. The integration does not back up or deploy themes.
+
+Leave `cli` disabled for offline builds or run `shopify theme dev --path src` in a separate terminal after the first successful build. One-off builds, production mode and in-memory builds never launch the CLI.
 
 Watch builds default to sourcemaps and unminified output. One-off builds and the first successful write of each watcher scan the reserved namespace for stale files. Later rebuilds compare generated filenames in memory, including source maps. Restart the watcher to pick up externally added prefixed files. Locked stale files trigger a warning and retry on the next rebuild. A one-off build fails if it cannot remove a stale file. It never deletes remote files.
 
 ## Production
 
-Stop the watcher and run `npm run build`. A non-watch production build compiles into the same assets folder, then stages a fresh copy of the theme and replaces `dist/`. Other modes and in-memory builds skip packaging.
+Stop the watcher and run `npm run build`. The `shopivite build` command runs Vite once in production mode without launching Shopify CLI or uploading files. Native `vite build` remains supported. A non-watch production build compiles into the same assets folder, then stages a fresh copy of the theme and replaces `dist/`. Other modes and in-memory builds skip packaging.
 
 Packaging requires `layout/theme.liquid` and `config/settings_schema.json`. It includes existing `assets`, `blocks`, `config`, `layout`, `locales`, `sections`, `snippets` and `templates` directories. It excludes source maps and rejects symlinks inside packaged folders. Keep the destination dedicated to generated output. A populated destination must already look like a packaged theme.
 

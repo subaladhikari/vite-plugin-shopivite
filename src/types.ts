@@ -5,6 +5,9 @@ export interface ShopiviteOptions {
   /** Theme directory relative to Vite's root. Defaults to ./src/. */
   themeRoot?: string
 
+  /** Start Shopify CLI after the first development watch build. Disabled by default. */
+  cli?: boolean | { store: string }
+
   /** Production package path relative to Vite's root. Set false to build assets only. */
   dist?: string | false
 

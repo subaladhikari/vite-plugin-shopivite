@@ -32,5 +32,16 @@ export function resolveOptions(options: ShopiviteOptions) {
     )
   }
 
-  return { themeRoot, dist, pluginAssets }
+  const { cli = false } = options
+  if (
+    typeof cli !== 'boolean' &&
+    (!cli ||
+      typeof cli.store !== 'string' ||
+      !/^[a-z0-9][a-z0-9-]*(?:\.myshopify\.com)?$/i.test(cli.store) ||
+      Object.keys(cli).some((key) => key !== 'store'))
+  ) {
+    throw new Error('shopivite: cli expects a boolean or { store: "my-store" }')
+  }
+
+  return { themeRoot, dist, pluginAssets, cli }
 }

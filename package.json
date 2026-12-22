@@ -1,6 +1,6 @@
 {
   "name": "shopivite",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Vite plugin for Shopify themes with direct asset builds, Liquid snippet generation, and production theme packaging.",
   "license": "MIT",
   "author": "Subal Adhikari (https://github.com/subaladhikari)",
@@ -50,7 +50,8 @@
   },
   "tsup": {
     "entry": [
-      "src/index.ts"
+      "src/index.ts",
+      "src/command.ts"
     ],
     "format": [
       "esm"
@@ -68,5 +69,11 @@
     "typescript": "^5.9.3",
     "vite": "^8.0.0",
     "vitest": "^4.1.0"
+  },
+  "dependencies": {
+    "smol-toml": "^1.9.1"
+  },
+  "bin": {
+    "shopivite": "./dist/command.js"
   }
 }

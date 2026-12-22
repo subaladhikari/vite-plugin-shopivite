@@ -2,6 +2,7 @@ import type { Plugin } from 'vite'
 
 import { resolveOptions } from './options'
 import { assets } from './plugins/assets'
+import { cli } from './plugins/cli'
 import { config } from './plugins/config'
 import { dist } from './plugins/dist'
 import { snippets } from './plugins/snippets'
@@ -33,5 +34,9 @@ export default function shopivite(options: ShopiviteOptions = {}): Plugin[] {
   if (resolved.dist !== false) {
     plugins.push(dist(context))
   }
+  if (resolved.cli) {
+    plugins.push(cli(context, resolved.cli === true ? undefined : resolved.cli.store))
+  }
+
   return plugins
 }

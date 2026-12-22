@@ -1,5 +1,31 @@
-/shopify.theme.toml
+# Dependencies and build output
+/node_modules/
+/dist/
+.cache/
+*/src/assets/shopivite.*
+*/src/assets/shopivite-scripts.*
+*/src/assets/shopivite-styles.*
+
+# Shopify CLI state and local credentials
 .shopify/
-/src/assets/shopivite.*
-/src/assets/shopivite-scripts.*
-/src/assets/shopivite-styles.*
+*.toml
+.env
+.env.*
+!.env.example
+*.pem
+
+# Browser automation
+/.playwright/
+/.playwright-cli/
+/playwright-report/
+/test-results/
+/output/
+
+# Editor
+/.vscode/
+
+# Local files
+.DS_Store
+Thumbs.db
+*.log
+*.tsbuildinfo
