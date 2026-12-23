@@ -1,9 +1,20 @@
+import { deepStrictEqual } from 'node:assert'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { readFileSync, existsSync, mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import {
+  readFileSync,
+  realpathSync,
+  existsSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+  mkdirSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-const cwd = mkdtempSync(resolve(tmpdir(), 'shopivite-consumer-'))
+// Child processes can resolve macOS /var to /private/var when reading their cwd.
+const cwd = realpathSync(mkdtempSync(resolve(tmpdir(), 'shopivite-consumer-')))
+
 function run(args, dir = cwd) {
   return execFileSync(process.execPath, args, { cwd: dir, encoding: 'utf8' })
 }
@@ -97,12 +108,13 @@ try {
     } catch (error) {
       status = error.status
     }
-    const actual = readFileSync(resolve(cwd, 'preview.json'), 'utf8')
-    if (
-      status !== 7 ||
-      actual !== JSON.stringify(['theme', 'check', '--path', resolve(cwd, folder)])
-    )
-      throw new Error('Incorrect Theme Check invocation: ' + actual)
+    if (status !== 7) throw new Error('Unexpected Theme Check exit status: ' + status)
+    deepStrictEqual(JSON.parse(readFileSync(resolve(cwd, 'preview.json'), 'utf8')), [
+      'theme',
+      'check',
+      '--path',
+      resolve(cwd, folder),
+    ])
     rmSync(resolve(cwd, 'preview.json'))
   }
 
@@ -155,10 +167,18 @@ try {
     stdio: 'inherit',
   })
   try {
-    const exit = new Promise((done) => preview.once('close', done))
+    // Wait for the fake CLI to finish writing its arguments and the watcher to close.
+    const code = await Promise.race([
+      new Promise((done, reject) => {
+        preview.once('error', reject)
+        preview.once('close', done)
+      }),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Preview did not stop within 15s')), 15000).unref(),
+      ),
+    ])
+    if (code !== 7) throw new Error('Did not propagate preview failure: ' + code)
     const record = resolve(cwd, 'preview.json')
-    for (let i = 0; i < 100 && !existsSync(record); i++)
-      await new Promise((done) => setTimeout(done, 100))
     const expected = [
       'theme',
       'dev',
@@ -168,15 +188,12 @@ try {
       '--environment',
       'staging',
     ]
-    if (readFileSync(record, 'utf8') !== JSON.stringify(expected))
-      throw new Error('Incorrect preview target')
+    deepStrictEqual(JSON.parse(readFileSync(record, 'utf8')), expected)
     if (
       !readFileSync(script, 'utf8').includes('dev-flag') ||
       readFileSync(script, 'utf8').includes('prod-flag')
     )
       throw new Error('Wrong DEV flag')
-    const code = await Promise.race([exit, new Promise((done) => setTimeout(done, 5000).unref())])
-    if (code !== 7) throw new Error('Did not propagate preview failure: ' + code)
   } finally {
     if (preview.exitCode === null && preview.signalCode === null) {
       const closed = new Promise((done) => preview.once('close', done))
