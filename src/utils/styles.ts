@@ -7,6 +7,7 @@ export function checkStyles(
   this: Rolldown.PluginContext,
   bundle: Rolldown.OutputBundle,
   styleEntries: Set<string>,
+  paired: Map<string, string>,
 ) {
   // Vite may combine identical stylesheets into one asset with several names.
   // Preserve every explicitly declared Liquid filename before asset validation.
@@ -15,7 +16,8 @@ export function checkStyles(
     if (asset.type !== 'asset' || !asset.fileName.endsWith('.css')) continue
     for (const name of asset.names) {
       if (!styleEntries.has(name)) continue
-      const fileName = prefix + '-styles.' + (name === 'global.css' ? 'main.css' : name)
+      const fileName =
+        prefix + '-styles.' + (name === 'global.css' ? 'main.css' : (paired.get(name) ?? name))
       stable.add(fileName)
       if (fileName === asset.fileName) continue
       if (bundle[fileName]) this.error('Conflicting stylesheet: ' + fileName)
@@ -43,7 +45,7 @@ export function checkStyles(
     this.warn(
       'Static JavaScript imports emitted CSS outside the default Liquid snippets: ' +
         [...uncovered].join(', ') +
-        '. Import it from styles/main.css or load it explicitly.',
+        '. Import it from styles/main.css or load it explicitly with shopivite-assets when bundles are enabled.',
     )
   }
 }

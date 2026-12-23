@@ -6,7 +6,7 @@ import { expect, it, vi } from 'vitest'
 import { fixture } from './fixtures/theme'
 
 it('isolates CSS and script writes while repairing missing or modified outputs', async () => {
-  const f = fixture()
+  const f = fixture({ bundles: {} })
   const js = 'assets/shopivite-scripts.main.js'
   const css = 'assets/shopivite-styles.main.css'
   const stamp = (file: string) => statSync(f.source(file)).mtimeMs
@@ -22,11 +22,16 @@ it('isolates CSS and script writes while repairing missing or modified outputs',
 
   try {
     await wait(() => expect(f.read('snippets/shopivite-styles.liquid')).toContain('stylesheet_tag'))
+    const loader = 'snippets/shopivite-assets.liquid'
+    await wait(() => expect(f.read(loader)).toContain('shopivite-scripts.main.js'))
+    await expect(f.run()).rejects.toThrow(/already locked/)
+    mark(loader)
     mark(js)
     mark(js + '.map')
     const script = f.read(js)
     f.put('styles/colors.css', '.after { color: blue }')
     await wait(() => expect(f.read(css)).toContain('.after'))
+    expect(stamp(loader)).toBe(1000000000000)
     expect(stamp(js)).toBe(1000000000000)
     expect(stamp(js + '.map')).toBe(1000000000000)
 
@@ -47,4 +52,5 @@ it('isolates CSS and script writes while repairing missing or modified outputs',
   } finally {
     await watcher.close()
   }
+  await f.run()
 })

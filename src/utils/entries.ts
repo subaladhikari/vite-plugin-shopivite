@@ -1,5 +1,6 @@
 import { lstatSync } from 'node:fs'
-import { basename, extname, resolve } from 'node:path'
+import type { ShopiviteOptions } from '../types'
+import { basename, extname, resolve, isAbsolute } from 'node:path'
 
 type Input = string | string[] | Record<string, string>
 const isFile = (file: string) => lstatSync(file, { throwIfNoEntry: false })?.isFile()
@@ -7,7 +8,12 @@ const isFile = (file: string) => lstatSync(file, { throwIfNoEntry: false })?.isF
 /**
  * Resolve required entries from the theme and additional input paths from the Vite root.
  */
-export function entries(root: string, theme: string, extra: Input = {}) {
+export function entries(
+  root: string,
+  theme: string,
+  extra: Input = {},
+  bundles: ShopiviteOptions['bundles'] = {},
+) {
   const scripts = ['main.js', 'main.ts']
     .map((name) => resolve(theme, 'scripts', name))
     .filter(isFile)
@@ -35,6 +41,35 @@ export function entries(root: string, theme: string, extra: Input = {}) {
   const pairs = Array.isArray(files)
     ? files.map((file) => [basename(file, extname(file)), file])
     : Object.entries(files)
+
+  // Give paired styles a distinct internal key. Liquid uses the public bundle name.
+  const paired = new Map<string, string>()
+  const reserved = new Set(pairs.map(([name]) => name.toLowerCase()))
+  for (const [name, entry] of Object.entries(bundles)) {
+    if (
+      !/^[a-z0-9][a-z0-9_-]*$/i.test(name) ||
+      names.has(name.toLowerCase()) ||
+      reserved.has(name.toLowerCase()) ||
+      !entry ||
+      typeof entry !== 'object' ||
+      !Object.keys(entry).length ||
+      Object.keys(entry).some((k) => k !== 'script' && k !== 'style')
+    )
+      throw new Error('shopivite: invalid or duplicate bundle ' + name)
+    reserved.add(name.toLowerCase())
+    for (const [kind, file] of Object.entries(entry)) {
+      if (
+        typeof file !== 'string' ||
+        isAbsolute(file) ||
+        file.replaceAll('\\', '/').split('/').includes('..') ||
+        !(kind === 'script' ? /\.[jt]s$/i : /\.css$/i).test(file)
+      )
+        throw new Error('shopivite: invalid ' + kind + ' path in bundle ' + name)
+      const id = kind === 'style' && entry.script ? name + '__shopivite_style' : name
+      if (id !== name) paired.set(id + '.css', name + '.css')
+      pairs.push([id, resolve(theme, file)])
+    }
+  }
 
   for (const [name, file] of pairs) {
     if (
@@ -64,5 +99,5 @@ export function entries(root: string, theme: string, extra: Input = {}) {
     }
   }
 
-  return { input, styles }
+  return { input, styles, paired }
 }

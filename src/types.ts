@@ -11,6 +11,9 @@ export interface ShopiviteOptions {
   /** Production package path relative to Vite's root. Set false to build assets only. */
   dist?: string | false
 
+  /** Named entries relative to themeRoot. Enables the generated Liquid loader. */
+  bundles?: Record<string, { script?: string; style?: string }>
+
   /** Flat filenames other plugins may write and overwrite. Not managed by cleanup. */
   pluginAssets?: readonly string[]
 }
@@ -32,6 +35,8 @@ export interface Context extends ThemePaths {
 
   /** In-memory builds must leave the theme untouched. */
   write: boolean
+  loader?: string
+  finish?: (commit: boolean) => void
 
   /** Only production builds outside watch mode may replace the distribution. */
   packageTheme: boolean

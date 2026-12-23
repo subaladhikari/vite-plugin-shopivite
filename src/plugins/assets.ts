@@ -3,6 +3,9 @@ import { resolve } from 'node:path'
 
 import type { Plugin } from 'vite'
 
+import { readLoader } from './snippets'
+import { acquire } from '../utils/lock'
+import { snapshot } from '../utils/transaction'
 import { prefix } from '../constants'
 import type { Context } from '../types'
 
@@ -16,6 +19,7 @@ export function assets(ctx: Context): Plugin {
   const generated = new RegExp('^' + prefix + '(?:-styles|-scripts)?\\.[^/\\\\:]+$')
   const key = (name: string) => (process.platform === 'win32' ? name.toLowerCase() : name)
   const retained = new Map<string, string>()
+  let release: (() => void) | undefined
   let watching = false
   let previous: Map<string, string> | undefined
 
@@ -38,13 +42,42 @@ export function assets(ctx: Context): Plugin {
       previous = undefined
     },
 
-    buildStart: checkDirectories,
+    buildStart() {
+      checkDirectories()
+      if (ctx.write) release ??= acquire(ctx.theme)
+    },
+
+    closeBundle() {
+      if (watching) return
+      try {
+        ctx.finish?.(false)
+      } finally {
+        ctx.finish = undefined
+        release?.()
+        release = undefined
+      }
+    },
+
+    closeWatcher: {
+      order: 'post',
+      sequential: true,
+      handler() {
+        release?.()
+        release = undefined
+      },
+    },
 
     generateBundle: {
       order: 'post',
 
       handler(_, bundle) {
         checkDirectories()
+        if (ctx.loader && ctx.write) {
+          const dir = resolve(ctx.theme, 'snippets')
+          const info = lstatSync(dir, { throwIfNoEntry: false })
+          if (info && !info.isDirectory()) this.error('Unsafe snippets directory: ' + dir)
+          readLoader(resolve(dir, 'shopivite-assets.liquid'))
+        }
         retained.clear()
         const names = new Set<string>()
         for (const name of Object.keys(bundle)) {
@@ -82,6 +115,7 @@ export function assets(ctx: Context): Plugin {
             if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
           }
         }
+        if (ctx.packageTheme) ctx.finish = snapshot(ctx, Object.keys(bundle), generated)
       },
     },
 

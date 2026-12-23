@@ -89,6 +89,23 @@ try {
   if (!readFileSync(script, 'utf8').includes('prod-flag') || existsSync(script + '.map'))
     throw new Error('Production inherited watch settings')
 
+  for (const folder of ['src', 'dist']) {
+    const args = [command, 'check', ...(folder === 'dist' ? ['--dist'] : [])]
+    let status
+    try {
+      run(args)
+    } catch (error) {
+      status = error.status
+    }
+    const actual = readFileSync(resolve(cwd, 'preview.json'), 'utf8')
+    if (
+      status !== 7 ||
+      actual !== JSON.stringify(['theme', 'check', '--path', resolve(cwd, folder)])
+    )
+      throw new Error('Incorrect Theme Check invocation: ' + actual)
+    rmSync(resolve(cwd, 'preview.json'))
+  }
+
   const sandbox = resolve(cwd, 'starter')
   mkdirSync(sandbox)
   const bin = resolve(cwd, command)

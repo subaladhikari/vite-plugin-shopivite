@@ -6,7 +6,7 @@ import { version } from 'vite'
 import { required } from '../constants'
 import { cliEntry } from '../plugins/cli'
 import { checkDestination } from '../plugins/dist'
-import { templates } from '../plugins/snippets'
+import { readLoader, templates } from '../plugins/snippets'
 import { entries } from '../utils/entries'
 import { previewArgs } from '../utils/environment'
 import { themePaths } from '../utils/paths'
@@ -56,7 +56,7 @@ export async function doctorCommand(environment?: string) {
     }
   })
   check('Script and stylesheet entries', () =>
-    entries(root, theme, (build.rolldownOptions ?? build.rollupOptions)?.input),
+    entries(root, theme, (build.rolldownOptions ?? build.rollupOptions)?.input, options.bundles),
   )
   for (const name of required) {
     const present = lstatSync(join(theme, name), { throwIfNoEntry: false })?.isFile()
@@ -70,6 +70,10 @@ export async function doctorCommand(environment?: string) {
     if (!item) report('warn', name + ' will be created on build.')
     else report(item.isFile() ? 'ok' : 'error', name)
   }
+  if (options.bundles)
+    check('Liquid loader ownership', () =>
+      readLoader(join(theme, 'snippets/shopivite-assets.liquid')),
+    )
   if (options.dist !== false)
     check('Distribution ' + paths.destination, () => {
       if (build.sourcemap === 'inline')

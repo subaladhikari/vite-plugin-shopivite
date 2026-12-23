@@ -189,6 +189,9 @@ export function dist(ctx: Context): Plugin {
       handler() {
         if (ctx.packageTheme) {
           packageTheme(ctx)
+          const finish = ctx.finish
+          ctx.finish = undefined
+          finish?.(true)
         }
       },
     },

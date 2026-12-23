@@ -17,3 +17,9 @@ The launcher filters inherited target and live-override flags while leaving auth
 ## Operational checks
 
 Run `npx shopivite doctor -e staging` before connecting. If compilation works but the browser stays stale, verify the preview URL, selected store, ignore rules and sync log using the [preview guide](../example/docs/shopify-cli.md). For options and precedence see [environment configuration](../example/docs/shopify.theme.toml.md).
+
+## Theme Check
+
+Install `@shopify/cli` locally. Run `npx shopivite check` for the configured source or `npx shopivite build && npx shopivite check --dist` for the packaged theme in CI. Both checks pass the resolved directory to [Shopify Theme Check](https://shopify.dev/docs/api/shopify-cli/theme/theme-check) and return its exit code. Checking alone never builds. The distribution must exist and packaging must be enabled.
+
+See [preview troubleshooting](preview.md) for editor events, reload modes and idle notifications.

@@ -4,6 +4,8 @@
 
 Build a Shopify theme with Vite 8. Vite writes files into your theme’s `assets/` folder. Shopify CLI serves the preview. Liquid uses the same asset names in development and production.
 
+Explore [named bundles and Liquid](docs/bundles.md), [build recovery](docs/dist.md) and [preview troubleshooting](docs/preview.md).
+
 ## Getting started
 
 Use Node.js 22.12 or newer and an ESM Vite configuration. To try a local checkout, run `npm ci` and `npm pack` in this repository. Install the tarball in your theme project.
@@ -23,6 +25,7 @@ Run these commands from the consuming project's root after installing the packag
 | `npx shopivite doctor` | Check local configuration, entries, snippets, packaging and preview prerequisites |
 | `npx shopivite doctor -e staging` | Validate a named environment locally |
 | `npx shopivite dev` | Watch and preview the theme |
+| `npx shopivite check [--dist]` | Run Shopify Theme Check on the source or package |
 | `npx shopivite build` | Build once for production |
 | `npx shopivite --version` | Print the installed package version |
 

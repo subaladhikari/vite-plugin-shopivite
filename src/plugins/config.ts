@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { normalizePath, type Plugin } from 'vite'
 
 import type { Context } from '../types'
+import { liquid } from '../utils/liquid'
 import { entries } from '../utils/entries'
 import { filenames } from '../utils/filenames'
 import { themePaths } from '../utils/paths'
@@ -16,6 +17,7 @@ import { checkDestination } from './dist'
 export function config(ctx: Context): Plugin {
   const { themeRoot, dist } = ctx.options
 
+  let paired = new Map<string, string>()
   let styleEntries = new Set<string>()
 
   return {
@@ -36,7 +38,8 @@ export function config(ctx: Context): Plugin {
       Object.assign(ctx, themePaths(root, themeRoot, destination))
       const scripts = resolve(ctx.theme, 'scripts')
       const styles = resolve(ctx.theme, 'styles')
-      const resolved = entries(root, ctx.theme, options.input)
+      const resolved = entries(root, ctx.theme, options.input, ctx.options.bundles)
+      paired = resolved.paired
       // Replace the original input before Vite merges arrays and named entries.
       if (options.input != null) {
         // Replace nested containers on the Vite config rather than writing into shared inputs.
@@ -71,7 +74,7 @@ export function config(ctx: Context): Plugin {
           cssCodeSplit: true,
           rolldownOptions: {
             input: resolved.input,
-            output: filenames(resolved.styles),
+            output: filenames(resolved.styles, paired),
           },
         },
       }
@@ -103,7 +106,8 @@ export function config(ctx: Context): Plugin {
     generateBundle: {
       order: 'post',
       handler(_, bundle) {
-        checkStyles.call(this, bundle, styleEntries)
+        checkStyles.call(this, bundle, styleEntries, paired)
+        if (ctx.options.bundles) ctx.loader = liquid(bundle, ctx.options.bundles)
       },
     },
   }

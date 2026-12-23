@@ -43,5 +43,12 @@ export function resolveOptions(options: ShopiviteOptions) {
     throw new Error('shopivite: cli expects a boolean or { store: "my-store" }')
   }
 
-  return { themeRoot, dist, pluginAssets, cli }
+  const { bundles } = options
+  if (
+    bundles !== undefined &&
+    (!bundles || typeof bundles !== 'object' || Array.isArray(bundles))
+  ) {
+    throw new Error('shopivite: bundles must be a record')
+  }
+  return { bundles, themeRoot, dist, pluginAssets, cli }
 }
