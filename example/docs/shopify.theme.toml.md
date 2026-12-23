@@ -32,46 +32,46 @@ The following inventory covers the flags in Shopify’s [theme dev reference](ht
 
 ### Targets and authentication
 
-| Key | Use |
-| --- | --- |
-| `store` | Required in a selected Shopivite environment. Supply a handle or a bare `.myshopify.com` domain without a protocol. |
-| `theme` | Optional positive numeric ID, preferably quoted. Native CLI also supports names, but Shopivite requires IDs. |
-| `auth-alias` | Select an authenticated Shopify account by alias when supported. |
-| `password` | Theme Access password or supported Admin API token. Prefer interactive login or a protected `SHOPIFY_CLI_THEME_TOKEN` environment variable. |
-| `store-password` | Storefront visitor password for a password-protected preview. It does not grant theme editing permissions. |
-| `listing` | Choose a listing preset from a multi-preset theme. |
+| Key              | Use                                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `store`          | Required in a selected Shopivite environment. Supply a handle or a bare `.myshopify.com` domain without a protocol.                         |
+| `theme`          | Optional positive numeric ID, preferably quoted. Native CLI also supports names, but Shopivite requires IDs.                                |
+| `auth-alias`     | Select an authenticated Shopify account by alias when supported.                                                                            |
+| `password`       | Theme Access password or supported Admin API token. Prefer interactive login or a protected `SHOPIFY_CLI_THEME_TOKEN` environment variable. |
+| `store-password` | Storefront visitor password for a password-protected preview. It does not grant theme editing permissions.                                  |
+| `listing`        | Choose a listing preset from a multi-preset theme.                                                                                          |
 
 Never commit credentials or paste them into command examples. Avoid mixing account or token overrides across stores. [Shopify CLI authentication](https://shopify.dev/docs/storefronts/themes/tools/cli) explains the access methods.
 
 ### Preview and synchronization
 
-| Key | Effect |
-| --- | --- |
-| `live-reload` | `"hot-reload"` updates supported CSS and sections, `"full-page"` refreshes the browser, `"off"` leaves refreshes to you. |
-| `host` | Bind address. Keep `"127.0.0.1"` for local-only preview. |
-| `port` | Preview port, normally 9292. Choose an available value from 1 to 65535. |
-| `open` | `true` opens the preview in your browser. |
-| `error-overlay` | `"default"` shows upload failures in the browser. `"silent"` hides the overlay. |
-| `ignore` | One pattern or an array of exclusions relative to the theme. See [ignore rules](shopifyignore.md). |
-| `only` | Limit the files considered by the command. Include compiled assets and snippets needed by the preview. |
-| `nodelete` | Preserve remote files deleted locally. Shopivite always passes this flag. It does not prevent overwrites. |
-| `theme-editor-sync` | Sync Theme Editor changes into local files. Review local changes before enabling. |
-| `reconciliation-strategy` | With editor sync, choose `"keep-local"`, `"keep-remote"` or `"abort"` for JSON conflicts. |
-| `notify` | Send update notifications to a URL or touch a file when idle. Keep notification files outside watched inputs. |
-| `standard-events-inspector` | Include Shopify’s standard events inspector in storefront HTML. |
+| Key                         | Effect                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `live-reload`               | `"hot-reload"` updates supported CSS and sections, `"full-page"` refreshes the browser, `"off"` leaves refreshes to you. |
+| `host`                      | Bind address. Keep `"127.0.0.1"` for local-only preview.                                                                 |
+| `port`                      | Preview port, normally 9292. Choose an available value from 1 to 65535.                                                  |
+| `open`                      | `true` opens the preview in your browser.                                                                                |
+| `error-overlay`             | `"default"` shows upload failures in the browser. `"silent"` hides the overlay.                                          |
+| `ignore`                    | One pattern or an array of exclusions relative to the theme. See [ignore rules](shopifyignore.md).                       |
+| `only`                      | Limit the files considered by the command. Include compiled assets and snippets needed by the preview.                   |
+| `nodelete`                  | Preserve remote files deleted locally. Shopivite always passes this flag. It does not prevent overwrites.                |
+| `theme-editor-sync`         | Sync Theme Editor changes into local files. Review local changes before enabling.                                        |
+| `reconciliation-strategy`   | With editor sync, choose `"keep-local"`, `"keep-remote"` or `"abort"` for JSON conflicts.                                |
+| `notify`                    | Send update notifications to a URL or touch a file when idle. Keep notification files outside watched inputs.            |
+| `standard-events-inspector` | Include Shopify’s standard events inspector in storefront HTML.                                                          |
 
 ### Terminal output and command-only controls
 
-| Flag or key | Scope |
-| --- | --- |
-| `no-color` | Disable colored terminal output. |
-| `no-input` | Suppress prompts and browser authentication. Requires usable noninteractive credentials. |
-| `json` | Request structured output where supported. Prefer the direct CLI for automation. |
-| `json-schema` | Ask the installed CLI for the command’s JSON schemas. Use directly for inspection. |
-| `environment` / `-e` | Select an environment on the command line. Shopivite rejects this inside a target. |
-| `path` | Supplied by Shopivite from `themeRoot`. Rejected inside a Shopivite target. |
-| `verbose` | Use directly for troubleshooting. Shopify ignores it in environment tables. Logs may expose sensitive data. |
-| `allow-live` | Blocked by Shopivite. Numeric IDs are checked remotely by Shopify CLI. |
-| `allow-custom-checks` | Shopify requires a direct flag or process environment setting. Only use trusted check code. |
+| Flag or key           | Scope                                                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `no-color`            | Disable colored terminal output.                                                                            |
+| `no-input`            | Suppress prompts and browser authentication. Requires usable noninteractive credentials.                    |
+| `json`                | Request structured output where supported. Prefer the direct CLI for automation.                            |
+| `json-schema`         | Ask the installed CLI for the command’s JSON schemas. Use directly for inspection.                          |
+| `environment` / `-e`  | Select an environment on the command line. Shopivite rejects this inside a target.                          |
+| `path`                | Supplied by Shopivite from `themeRoot`. Rejected inside a Shopivite target.                                 |
+| `verbose`             | Use directly for troubleshooting. Shopify ignores it in environment tables. Logs may expose sensitive data. |
+| `allow-live`          | Blocked by Shopivite. Numeric IDs are checked remotely by Shopify CLI.                                      |
+| `allow-custom-checks` | Shopify requires a direct flag or process environment setting. Only use trusted check code.                 |
 
 For a missing environment, verify the spelling of the table header and ensure there is no closer TOML file under the theme. Names must start with a letter or digit and may then contain letters, digits, underscores and hyphens.

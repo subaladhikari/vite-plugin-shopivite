@@ -22,7 +22,8 @@
 /output/
 
 # Editor
-/.vscode/
+/.vscode/*
+!/.vscode/extensions.json
 
 # Local files
 .DS_Store

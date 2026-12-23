@@ -1,0 +1,19 @@
+# Dependencies, build output and local Shopify state
+/node_modules/
+/dist/
+/.dist.shopivite.json
+**/.cache/
+/.shopify/
+/shopify.theme.toml
+/output/
+/package-lock.json
+
+# Horizon assets and generated Shopivite output
+/src/assets/
+/src/snippets/shopivite-assets.liquid
+
+# Store settings, translations, JSON templates and section groups
+/src/config/settings_data.json
+/src/locales/
+/src/templates/**/*.json
+/src/sections/*.json

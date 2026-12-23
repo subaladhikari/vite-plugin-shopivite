@@ -1,0 +1,9 @@
+extends:
+  - theme-check:recommended
+
+ignore:
+  - scripts/**
+  - styles/**
+  - assets/shopivite-scripts.*
+  - assets/shopivite-styles.*
+  - assets/shopivite.*

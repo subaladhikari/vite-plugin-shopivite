@@ -18,12 +18,12 @@ Shopify documents literal filenames, wildcard patterns and slash-delimited regul
 
 ## Decide where a rule belongs
 
-| Requirement | Location |
-| --- | --- |
-| Exclude a file for everyone using this theme | `src/.shopifyignore` |
+| Requirement                                    | Location                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
+| Exclude a file for everyone using this theme   | `src/.shopifyignore`                                               |
 | Exclude a file for a specific store or preview | `ignore` in the selected [TOML environment](shopify.theme.toml.md) |
-| Keep local files out of version control | `.gitignore` |
-| Control what is in a local distribution | [Shopivite packaging](../../docs/dist.md) |
+| Keep local files out of version control        | `.gitignore`                                                       |
+| Control what is in a local distribution        | [Shopivite packaging](../../docs/dist.md)                          |
 
 For a store where merchants own settings and page composition, consider these exclusions in each relevant environment.
 

@@ -11,7 +11,7 @@ Explore [named bundles and Liquid](docs/bundles.md), [build recovery](docs/dist.
 Use Node.js 22.12 or newer and an ESM Vite configuration. To try a local checkout, run `npm ci` and `npm pack` in this repository. Install the tarball in your theme project.
 
 ```sh
-npm install -D vite@8 /path/to/shopivite-1.0.1.tgz
+npm install -D vite@8 /path/to/shopivite-1.0.2.tgz
 ```
 
 ## CLI

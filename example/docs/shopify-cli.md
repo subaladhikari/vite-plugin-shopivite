@@ -6,18 +6,19 @@ Shopify CLI owns authentication, theme synchronization and browser previews. Vit
 
 ## This repository: two terminals
 
-From the repository root, run the following in terminal one. The example config uses `shopify()` with CLI integration disabled.
+From the repository root, run the following in terminal one. The example config uses `shopivite()` with CLI integration disabled.
 
 ```sh
 npm ci
+npm run build
+npm --prefix example ci
 npm run example:dev
 ```
 
-Copy [the template](../shopify.theme.toml.example) to `example/shopify.theme.toml`. Set the store and review [shared exclusions](shopifyignore.md) and [environment rules](shopify.theme.toml.md). Install a [Shopify CLI executable](https://shopify.dev/docs/api/shopify-cli) on your PATH. In terminal two, after the first build succeeds:
+Copy [the template](../shopify.theme.toml.example) to `example/shopify.theme.toml`. Set the store and review [shared exclusions](shopifyignore.md) and [environment rules](shopify.theme.toml.md). The example installs Shopify CLI locally. In terminal two, after the first build succeeds:
 
 ```sh
-shopify version
-shopify theme dev --path example/src --environment default --nodelete
+npm --prefix example run preview -- --environment default
 ```
 
 This uploads local files. Sign in when prompted. Use the local URL printed by the CLI, usually `http://127.0.0.1:9292`. For staging, stop the first preview and replace `default` with `staging` after checking the theme ID. Use Ctrl+C in both terminals before packaging.
@@ -36,15 +37,15 @@ Omit `-e staging` to use the default environment. The doctor checks local setup 
 
 ## Troubleshooting
 
-| Symptom | First check |
-| --- | --- |
-| Unknown environment | Confirm the selected table exists beside the Vite config. |
-| Login failed | Confirm the account has theme access to the intended store. A storefront password is different from a Theme Access token. |
-| Wrong store | Stop syncing. Check the environment, account and any inherited Shopify variables. |
-| CSS stays stale | Check the generated stylesheet, Liquid reference, ignore patterns and local preview URL. |
-| JavaScript changed without a refresh | Set `live-reload = "full-page"` in the environment and restart, or refresh manually after synchronization. |
-| Preview port taken | Set another `port` in TOML. |
-| Stale remote files | `--nodelete` preserves them. Local cleanup and remote deletion are separate. |
+| Symptom                              | First check                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Unknown environment                  | Confirm the selected table exists beside the Vite config.                                                                 |
+| Login failed                         | Confirm the account has theme access to the intended store. A storefront password is different from a Theme Access token. |
+| Wrong store                          | Stop syncing. Check the environment, account and any inherited Shopify variables.                                         |
+| CSS stays stale                      | Check the generated stylesheet, Liquid reference, ignore patterns and local preview URL.                                  |
+| JavaScript changed without a refresh | Set `live-reload = "full-page"` in the environment and restart, or refresh manually after synchronization.                |
+| Preview port taken                   | Set another `port` in TOML.                                                                                               |
+| Stale remote files                   | `--nodelete` preserves them. Local cleanup and remote deletion are separate.                                              |
 
 ## Useful Shopify commands
 

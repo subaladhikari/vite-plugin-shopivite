@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2
+
+- Add optional named bundles and a generated Liquid loader for scripts, styles, static CSS dependencies and module preloads.
+- Prevent concurrent builds from writing to the same theme and restore affected assets when production packaging fails.
+- Run Shopify Theme Check against the source with `shopivite check` or the packaged theme with `shopivite check --dist`.
+- Skip unchanged generated assets in watch mode to reduce unnecessary Shopify CLI uploads.
+- Give the Horizon example its own npm setup and Tailwind CSS 4 integration with prefixed `tw:` utilities and Preflight disabled.
+- Resolve temporary directory aliases and wait for preview shutdown in the packed consumer test.
+
 ## 1.0.1
 
 - Protect existing themes by requiring a matching local ownership record before replacing a populated distribution. Move old 1.0.0 output aside once before upgrading.

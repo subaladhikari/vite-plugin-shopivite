@@ -1,0 +1,26 @@
+{
+  "name": "shopivite-example",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "preview": "shopify theme dev --path src --nodelete",
+    "build": "vite build",
+    "doctor": "shopivite doctor",
+    "check": "shopivite check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@shopify/cli": "^5.2.9",
+    "@shopify/prettier-plugin-liquid": "1.11.9",
+    "@tailwindcss/vite": "^4.3.5",
+    "prettier": "^3.10.3",
+    "shopivite": "file:..",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5"
+  }
+}

@@ -22,3 +22,10 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run test:pack
+
+      - name: Build the Horizon starter
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: |
+          npm --prefix example ci
+          npm --prefix example run build
+          grep -F '.tw\:bg-white' example/dist/assets/shopivite-styles.main.css

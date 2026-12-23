@@ -36,7 +36,7 @@ it('runs a single preview against the written theme and stops it with the watche
     })
     expect(existsSync(f.path('starts'))).toBe(false)
     f.put('scripts/main.js', 'console.log("fixed")')
-    await vi.waitFor(() => expect(existsSync(f.path('starts'))).toBe(true), { timeout: 5000 })
+    await vi.waitFor(() => expect(record().pid).toBeGreaterThan(0), { timeout: 5000 })
     expect(record()).toMatchObject({
       ready: true,
       args: ['theme', 'dev', '--path', f.path('theme'), '--nodelete', '--store', 'my-store'],

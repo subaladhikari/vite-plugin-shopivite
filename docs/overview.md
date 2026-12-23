@@ -37,7 +37,7 @@ See [command routing](../src/command.ts) and [command implementations](../src/co
 
 ## Working in the package repository
 
-Use Node 22.12+ and run `npm ci`. The root `npm run dev` watches the plugin’s TypeScript source. `npm run build` compiles the npm package. Use `npm run example:dev` and `npm run example:build` for the example theme.
+Use Node 22.12+ and run `npm ci`. The root `npm run dev` watches the plugin’s TypeScript source. `npm run build` compiles the npm package. After building Shopivite, install the example dependencies with `npm --prefix example ci`. Use `npm run example:dev` and `npm run example:build` for the example theme.
 
 Before submitting a change run `npm run typecheck`, `npm test`, `npm run build` and `npm run test:pack` in order. The last command installs the package into a temporary consumer using npm and exercises a simulated CLI. Actual store login, synchronization and browser reload require separate checks on a development store.
 

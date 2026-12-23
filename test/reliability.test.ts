@@ -72,6 +72,8 @@ it('rebuilds the example theme without shipping the local ownership record', asy
   const f = fixture({ themeRoot: 'example/src' })
   cpSync(fileURLToPath(new URL('../example/src/', import.meta.url)), f.source(''), {
     recursive: true,
+    // Keep the fixture stylesheet. CI builds the Tailwind entry with the example’s own config.
+    filter: (path) => !path.replaceAll('\\', '/').endsWith('/styles/main.css'),
   })
   const build = {
     rolldownOptions: {
