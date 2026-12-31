@@ -60,7 +60,7 @@ export async function initCommand(ts: boolean, requested?: string) {
     }
     files.set(
       resolve(ts ? 'vite.config.ts' : 'vite.config.mjs'),
-      `import { defineConfig } from 'vite'\nimport shopivite from 'shopivite'\n\nexport default defineConfig({\n  plugins: [shopivite(${JSON.stringify(settings)})],\n})\n`,
+      `import { defineConfig } from 'vite'\nimport shopivite from 'vite-plugin-shopivite'\n\nexport default defineConfig({\n  plugins: [shopivite(${JSON.stringify(settings)})],\n})\n`,
     )
   }
 

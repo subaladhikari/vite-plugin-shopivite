@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
-import shopivite from 'shopivite';
+import shopivite from 'vite-plugin-shopivite';
 
 // Tailwind tracks existing files. Watch source directories for newly created templates too.
 function watchThemeSources() {

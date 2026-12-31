@@ -34,4 +34,4 @@ Open the example folder in VS Code to see the recommended extensions. Shopify Li
 
 ## Copy into a new project
 
-Run `npm pack` in the Shopivite repository root. Copy the example’s tracked files into the new project. From the new project, run `npm install -D /path/to/shopivite-1.0.2.tgz` with the actual archive path to replace the parent link. Keep the archive accessible to future installs and commit the updated manifest and lockfile. Configure your own local TOML before previewing.
+Copy the example’s tracked files into the new project. From the new project, run `npm install -D vite-plugin-shopivite` to replace the parent link. Commit the updated manifest and lockfile. Configure your own local TOML before previewing.

@@ -40,13 +40,13 @@ try {
   writeFileSync(
     resolve(cwd, 'vite.config.ts'),
     `
-    import shopify, { type ShopiviteOptions } from 'shopivite'
+    import shopify, { type ShopiviteOptions } from 'vite-plugin-shopivite'
     import { defineConfig } from 'vite'
     const options: ShopiviteOptions = {}
     export default defineConfig({ plugins: [shopify(options)] })
   `,
   )
-  const command = 'node_modules/shopivite/dist/command.js'
+  const command = 'node_modules/vite-plugin-shopivite/dist/command.js'
   if (run([command, '--version']).trim() !== pkg.version) throw new Error('Version mismatch')
   if (!run([command, '--help']).includes('shopivite dev')) throw new Error('Missing command')
   run([
@@ -83,7 +83,7 @@ try {
   )
   writeFileSync(
     resolve(cwd, 'vite.config.ts'),
-    "import shopivite from 'shopivite'; export default {build:{watch:{}},plugins:[shopivite({cli:true})]}",
+    "import shopivite from 'vite-plugin-shopivite'; export default {build:{watch:{}},plugins:[shopivite({cli:true})]}",
   )
   // Change the source after the native build to prove the CLI creates a fresh package.
   writeFileSync(resolve(cwd, 'src/layout/theme.liquid'), 'CLI build')

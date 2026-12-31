@@ -8,11 +8,13 @@ Explore [named bundles and Liquid](docs/bundles.md), [build recovery](docs/dist.
 
 ## Getting started
 
-Use Node.js 22.12 or newer and an ESM Vite configuration. To try a local checkout, run `npm ci` and `npm pack` in this repository. Install the tarball in your theme project.
+Use Node.js 22.12 or newer and an ESM Vite configuration. Install Vite 8 and Shopivite in your theme project.
 
 ```sh
-npm install -D vite@8 /path/to/shopivite-1.0.2.tgz
+npm install -D vite@8 vite-plugin-shopivite
 ```
+
+To try an unpublished local checkout instead, run `npm ci` and `npm pack` in this repository and install the generated `.tgz` tarball.
 
 ## CLI
 
@@ -41,7 +43,7 @@ In `vite.config.mjs` add the plugin.
 
 ```js
 import { defineConfig } from 'vite'
-import shopivite from 'shopivite'
+import shopivite from 'vite-plugin-shopivite'
 
 export default defineConfig({
   plugins: [shopivite()],
@@ -128,7 +130,7 @@ Install `@shopify/cli` in the consuming project with `npm install -D @shopify/cl
 
 ```js
 import { defineConfig } from 'vite'
-import shopivite from 'shopivite'
+import shopivite from 'vite-plugin-shopivite'
 
 export default defineConfig({
   plugins: [shopivite({ cli: true })],
@@ -216,7 +218,7 @@ For `vite build theme` with sources in `theme/src`, this configuration places th
 
 ```js
 import { defineConfig } from 'vite'
-import shopivite from 'shopivite'
+import shopivite from 'vite-plugin-shopivite'
 
 export default defineConfig({
   plugins: [shopivite({ themeRoot: './src/', dist: '../dist' })],
@@ -231,6 +233,15 @@ export default defineConfig({
 When migrating the original Shopivite theme, rename `scripts/index.js` to `scripts/main.js` and update `vb-scripts.index.js` to `shopivite-scripts.main.js` in Liquid. Change stylesheet references from `vb-styles.*` to `shopivite-styles.*`. Replace the local asset and style plugins and remove the separate distribution script from the build command. Keep your Tailwind, PostCSS, Shopify CLI and deployment configuration.
 
 For compatibility, `build.outDir` still sets the package destination when `dist` is omitted. An explicit `dist` takes precedence. It owns the actual compiler output path, relative base, default entry points, flat filenames, cleanup and CSS splitting. Public directory copying is disabled. Avoid manifests, multiple outputs and plugins that emit unrelated filenames into the bundle.
+
+## Why Vite-only
+
+Shopivite is a Vite-only plugin and cannot be used directly as a standalone Rollup or Rolldown plugin. It relies on Vite-specific hooks, utilities, and build behavior:
+
+- `config` and `configResolved` hooks to validate theme options, merge `@scripts`/`@styles` aliases, enforce flat asset outputs, and configure Vite's `build.rolldownOptions` and `cssCodeSplit` settings.
+- `apply: 'build'` and `enforce: 'post'` scheduling so asset cleanup, Liquid snippet generation, theme packaging, and Shopify CLI previews run in a deterministic order.
+- `closeWatcher` and `config.logger` to manage the Shopify CLI preview lifecycle and report rebuild warnings during watch mode.
+- Vite's `normalizePath` helper and `import.meta.env` mode flags (`DEV`/`PROD`).
 
 ## Package development
 

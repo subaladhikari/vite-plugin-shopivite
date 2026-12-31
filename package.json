@@ -1,5 +1,5 @@
 {
-  "name": "shopivite",
+  "name": "vite-plugin-shopivite",
   "version": "1.0.2",
   "description": "Vite plugin for Shopify themes with direct asset builds, Liquid snippet generation, and production theme packaging.",
   "license": "MIT",

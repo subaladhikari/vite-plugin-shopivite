@@ -16,10 +16,10 @@ Explicit source paths cover Liquid in blocks, layout, sections, snippets and tem
 
 ## Configure a separate theme
 
-From a local Shopivite checkout, run `npm ci` and `npm pack`. In the consuming project, install the resulting archive with Vite 8. Substitute its actual path.
+From a published release, install the package with Vite 8 and Shopify CLI.
 
 ```sh
-npm install -D vite@8 /path/to/shopivite-1.0.2.tgz @shopify/cli
+npm install -D vite@8 vite-plugin-shopivite @shopify/cli
 npx shopivite init
 ```
 
@@ -27,7 +27,7 @@ Use `init --ts` for a new TypeScript entry. Existing configs are preserved. If c
 
 ```js
 import { defineConfig } from 'vite';
-import shopivite from 'shopivite';
+import shopivite from 'vite-plugin-shopivite';
 
 export default defineConfig({
   plugins: [shopivite({ themeRoot: './src', cli: true, dist: './dist' })],

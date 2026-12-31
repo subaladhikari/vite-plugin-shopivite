@@ -19,7 +19,7 @@
     "@shopify/prettier-plugin-liquid": "1.11.9",
     "@tailwindcss/vite": "^4.3.5",
     "prettier": "^3.10.3",
-    "shopivite": "file:..",
+    "vite-plugin-shopivite": "file:..",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.5"
   }
