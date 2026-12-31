@@ -6,12 +6,12 @@
   "author": "Subal Adhikari (https://github.com/subaladhikari)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/subaladhikari/shopivite.git"
+    "url": "git+https://github.com/subaladhikari/vite-plugin-shopivite.git"
   },
   "bugs": {
-    "url": "https://github.com/subaladhikari/shopivite/issues"
+    "url": "https://github.com/subaladhikari/vite-plugin-shopivite/issues"
   },
-  "homepage": "https://github.com/subaladhikari/shopivite#readme",
+  "homepage": "https://github.com/subaladhikari/vite-plugin-shopivite#readme",
   "keywords": [
     "vite",
     "vite-plugin",
